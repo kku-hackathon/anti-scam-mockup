@@ -44,7 +44,7 @@ i=t.index(" scam:{no:");j=t.index(" clinic:{no:")
 t=t[:i]+" scam:{no:'021 345 6789',date:'20 ธันวาคม 69',time:'วันนี้ 10:24',len:68,lines:"+js+"},\n"+t[j:]
 r("const text=l=>","const who=l=>l.w?`<small class=\"who\">${l.w==='s'?'ปลายสาย':'คุณ'}</small>`:'';\nconst text=l=>who(l)+(");r("`<mark class=\"${l.lv}\">${l.m}</mark>`):l.t;","`<mark class=\"${l.lv}\">${l.m}</mark>`):l.t);")
 r('data-l="${i}">${l.t}</p>`','data-l="${i}">${text(l)}</p>`')
-r("slice(0,idx+1)","slice(0,ai+1)",2)
+r("slice(0,idx+1)","slice(0,ai+1)",3)
 r("clearTimeout(nextT);clearInterval(tick);closeSheet();","clearTimeout(nextT);clearInterval(tick);A.pause();closeSheet();")
 r("let cur='',","const A=new Audio('data:audio/mpeg;base64,/*AUDIO*/');A.preload='auto';let ai=-1,cardAt=0;\nlet cur='',")
 r("let tt;function toast","""/* เสียงจริง: ข้อความและคำเตือนเดินตามเวลาในไฟล์เสียง (ประกาศซ้ำเพื่อแทนของเดิม) */
@@ -58,7 +58,7 @@ function startCall(upto=-1){
     while(idx<L.length-1&&L[idx+1].at<=t)push();
     for(let i=ai+1;i<=idx;i++)if(L[i].lv&&L[i].al<=t)warn(i);
     if($('#alert').firstChild&&!A.ended&&t-cardAt>7)$('#alert').innerHTML='';
-    if(A.ended){clearInterval(tick);nextT=setTimeout(()=>openDetail('scam'),5000)}},60);
+    if(A.ended){clearInterval(tick);nextT=setTimeout(hangup,5000)}},60);
 }
 function line(){const n=CALLS.scam.lines[idx+1];if(!A.ended)A.currentTime=n?n.at:A.duration-.1}
 function playUI(){const on=!A.paused&&!A.ended;$('#play').innerHTML=ico(on?'pause-fill':'play-fill');$('#play').setAttribute('aria-label',on?'หยุดเสียง':'เล่นเสียง')}

@@ -139,6 +139,12 @@ mark.r{background:var(--red-mark);text-decoration:underline 2px var(--red);text-
 .sheet textarea{width:100%;min-height:76px;border:1.5px solid #94A3B8;border-radius:16px;padding:12px 14px;resize:none}
 .err{color:var(--red-ink);font-size:14px;min-height:21px;display:block}
 .cta{width:100%;min-height:54px;border-radius:18px;background:var(--red);color:#fff;font-weight:600;font-size:17px;margin-top:8px}
+.alarm{width:56px;height:56px;border-radius:50%;background:var(--red-soft);color:var(--red-ink);display:grid;place-items:center;margin-bottom:12px}.alarm svg{width:30px;height:30px}
+.ask{font-size:15px;font-weight:600;margin:14px 0 8px}
+.help{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border:1.5px solid var(--line);border-radius:18px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.help svg{width:26px;height:26px;flex:none;color:var(--blue)}.help b{display:block;font-size:17px;font-weight:600;line-height:1.4}.help small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.help.top{background:var(--red);border-color:var(--red);color:#fff;min-height:76px}.help.top svg,.help.top small{color:#fff}.help.top b{font-size:22px}
+.plain{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:16px;color:var(--ink)}.plain svg{width:20px;height:20px}#hd{color:var(--muted);font-weight:500}
 .item{padding:16px 0 4px;border-top:1px solid var(--line)}
 .item q{display:block;margin:8px 0 2px;color:var(--muted);font-size:15px}
 .item b.f{font-size:17px;line-height:1.4;display:block}
@@ -329,6 +335,18 @@ function found(){
   const f=CALLS.scam.lines.slice(0,idx+1).filter(l=>l.lv).reverse();
   sheet(`<h2 id="sh">สิ่งที่ตรวจพบในสายนี้</h2>`+(f.length?f.map(l=>`<div class="item">${tag(l)}<q>${l.t}</q><b class="f">${l.h}</b>${src(l.s)}</div>`).join(''):'<p>ยังไม่พบสัญญาณเสี่ยง</p>'));
 }
+/* หลังวาง: ถ้าสายนี้มีจุดที่ไม่ตรงข้อเท็จจริง ให้ขึ้นช่องทางติดต่อหน่วยงาน */
+const HELP=[
+ {i:'phone-call-fill',b:'โทร 1441',s:'ศูนย์ AOC ระงับบัญชีคนร้าย 24 ชั่วโมง',u:'tel:1441',top:1},
+ {i:'globe-fill',b:'แจ้งความออนไลน์',s:'thaipoliceonline.go.th',u:'https://www.thaipoliceonline.go.th/'},
+ {i:'phone-fill',b:'โทร 1200',s:'แจ้งเบาะแสเบอร์น่าสงสัยกับ กสทช. โทรฟรี',u:'tel:1200'}];
+const reds=L=>L.filter(l=>l.lv==='r').length;
+function hangup(){const n=reds(CALLS.scam.lines.slice(0,idx+1));openDetail('scam');if(n)help(reds(CALLS.scam.lines))}
+function help(n){
+  const a=h=>`<a class="help ${h.top?'top':''}" href="${h.u}" ${h.u.startsWith('http')?'target="_blank" rel="noopener"':''}>${ico(h.i)}<span><b>${h.b}</b><small>${h.s}</small></span></a>`;
+  sheet(`<div class="alarm">${ico('shield-warning-fill')}</div><h2 id="sh">สายนี้มีสัญญาณผิดปกติ</h2><p>พบ ${n} จุดที่ไม่ตรงกับข้อเท็จจริง</p><h3 class="ask">โอนเงินหรือให้ข้อมูลไปแล้ว รีบโทรทันที</h3>${a(HELP[0])}<h3 class="ask">ช่องทางอื่น</h3>${a(HELP[1])}${a(HELP[2])}<button class="plain" id="hr">${ico('flag')}รายงานเบอร์นี้ในแอป</button><button class="plain" id="hd">ยังไม่ได้ให้อะไรไป ดูบทสนทนา</button>`);
+  $('#hr').onclick=()=>{closeSheet();report()};$('#hd').onclick=closeSheet;
+}
 let tt;function toast(m){$('#toast').innerHTML=ico('check-circle')+`<span>${m}</span>`;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
 
 $$('[data-i]').forEach(e=>e.outerHTML=ico(e.dataset.i));
@@ -337,7 +355,7 @@ $$('.guide [data-go]').forEach(b=>b.onclick=()=>route(b.dataset.go));
 $('#pick').onclick=()=>startCall();
 $('#decline').onclick=()=>{history_();toast('ไม่รับสายแล้ว')};
 $('#block').onclick=()=>{history_();toast('บล็อกเบอร์นี้แล้ว')};
-$('#hang').onclick=()=>openDetail('scam');
+$('#hang').onclick=hangup;
 $('#pet').onclick=found;
 $('#spk').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
 $('#keypad').onclick=()=>sheet(`<h2 id="sh">แป้นกด</h2><div class="num" id="kd" style="height:36px;font-size:24px;text-align:center" aria-live="polite"></div><div class="keys">${[...'123456789*0#'].map(k=>`<button>${k}</button>`).join('')}</div>`)||$$('.keys button').forEach(b=>b.onclick=()=>$('#kd').textContent=($('#kd').textContent+b.textContent).slice(-14));
@@ -352,7 +370,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyP'){paused=!paused;clearTimeout(nextT);if(!paused)nextT=setTimeout(line,600)}
 });
 /* เปิดหน้าใดก็ได้ตรง ๆ เช่น #alert, #report (ใช้แคปภาพใส่สไลด์) */
-function route(h){({incoming:()=>show('incoming'),call:()=>startCall(),alert:()=>startCall(4),alert2:()=>startCall(6),found:()=>{startCall(7);found()},detail:()=>openDetail('scam'),fact:()=>{openDetail('scam',26);toggle(4);seek(26)},report:()=>{openDetail('scam');report()},history:history_}[h]||(()=>show('incoming')))()}
+function route(h){({incoming:()=>show('incoming'),call:()=>startCall(),alert:()=>startCall(4),alert2:()=>startCall(6),found:()=>{startCall(7);found()},detail:()=>openDetail('scam'),fact:()=>{openDetail('scam',26);toggle(4);seek(26)},report:()=>{openDetail('scam');report()},help:()=>{openDetail('scam');help(reds(CALLS.scam.lines))},history:history_}[h]||(()=>show('incoming')))()}
 function fit(){const w=innerWidth,h=innerHeight,pad=document.body.classList.contains('shot')||w<=500?0:56;document.documentElement.style.setProperty('--s',Math.min(w<=500?w/390:1.15,(h-pad)/844))}
 if(new URLSearchParams(location.search).has('shot'))document.body.classList.add('shot');
 addEventListener('resize',fit);fit();addEventListener('hashchange',()=>route(location.hash.slice(1)));route(location.hash.slice(1));
